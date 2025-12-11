@@ -1,0 +1,270 @@
+{
+  "info": {
+    "_postman_id": "ticket-booking-api",
+    "name": "Ticket Booking System API",
+    "description": "Complete API for ticket booking system with concurrency control",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": []
+  },
+  "item": [
+    {
+      "name": "Shows",
+      "item": [
+        {
+          "name": "Create Show",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.environment.set('show_id', jsonData.id);",
+                  "  pm.test('Show created successfully', function () {",
+                  "    pm.expect(jsonData).to.have.property('id');",
+                  "    pm.expect(jsonData.name).to.equal('Concert A');",
+                  "    pm.expect(jsonData.available_seats).to.equal(100);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Concert A\", \"startTime\": \"2024-12-25T20:00:00Z\", \"totalSeats\": 100}"
+            },
+            "url": {
+              "raw": "{{base_url}}/shows",
+              "host": ["{{base_url}}"],
+              "path": ["shows"]
+            }
+          }
+        },
+        {
+          "name": "List All Shows",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Shows retrieved successfully', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200]);",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.expect(jsonData).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/shows",
+              "host": ["{{base_url}}"],
+              "path": ["shows"]
+            }
+          }
+        },
+        {
+          "name": "Get Show by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/shows/{{show_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["shows", "{{show_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Book Seats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.environment.set('booking_id', jsonData.data.id);",
+                  "  pm.test('Booking created with PENDING status', function () {",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data.status).to.equal('PENDING');",
+                  "    pm.expect(jsonData.data.seats_booked).to.equal(3);",
+                  "  });",
+                  "}",
+                  "",
+                  "if (pm.response.code === 409) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.test('Insufficient seats error (expected for overbooking test)', function () {",
+                  "    pm.expect(jsonData.error).to.include('Insufficient seats');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"showId\": \"{{show_id}}\", \"userId\": \"user-123\", \"seatsToBook\": 3}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/book",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "book"]
+            }
+          }
+        },
+        {
+          "name": "Get Booking Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "{{booking_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Booking confirmed', function () {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.expect(jsonData.success).to.be.true;",
+                  "  pm.expect(jsonData.data.status).to.equal('CONFIRMED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base_url}}/bookings/{{booking_id}}/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "{{booking_id}}", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "Get User Bookings",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/bookings/user/user-123",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "user", "user-123"]
+            }
+          }
+        },
+        {
+          "name": "Process Expired Bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Expired bookings processed', function () {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.expect(jsonData.success).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/bookings/process-expired",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "process-expired"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Concurrency Tests",
+      "item": [
+        {
+          "name": "Concurrent Booking Test (Run in Postman Runner)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"showId\": \"{{show_id}}\", \"userId\": \"user-{{iteration}}\", \"seatsToBook\": 1}"
+            },
+            "url": {
+              "raw": "{{base_url}}/bookings/book",
+              "host": ["{{base_url}}"],
+              "path": ["bookings", "book"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}",
+          "host": ["{{base_url}}"],
+          "path": []
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "show_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "booking_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

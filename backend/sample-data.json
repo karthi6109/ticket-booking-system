@@ -1,0 +1,29 @@
+{
+  "shows": [
+    {
+      "name": "Concert A",
+      "startTime": "2024-12-25T20:00:00Z",
+      "totalSeats": 100
+    },
+    {
+      "name": "Flight to NYC",
+      "startTime": "2024-12-26T14:00:00Z",
+      "totalSeats": 150
+    },
+    {
+      "name": "Doctor Appointment",
+      "startTime": "2024-12-27T10:00:00Z",
+      "totalSeats": 20
+    },
+    {
+      "name": "Theater Performance",
+      "startTime": "2024-12-28T19:00:00Z",
+      "totalSeats": 250
+    },
+    {
+      "name": "Sports Event",
+      "startTime": "2024-12-29T18:00:00Z",
+      "totalSeats": 500
+    }
+  ]
+}
